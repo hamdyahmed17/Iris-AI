@@ -1239,14 +1239,34 @@ def run_stream(user_query: str, history: list, retriever: Any, settings: dict, i
 
     # Inject matched DB elements and design directive for web design requests
     if is_web_design:
-        try:
-            from src.elements_db import scan_query_for_elements
-            matched_db = scan_query_for_elements(user_query)
-            if matched_db:
-                final_query += "\n" + matched_db
-        except Exception as e:
-            logger.warning(f"Failed to scan elements DB: {e}")
-        final_query += _generate_design_directive()
+        _sz = settings.get("size", "tiny") if isinstance(settings, dict) else "tiny"
+        _is_small_model = _sz in ["tiny", "small"]
+        
+        # Only inject DB elements for large/max (too much context for tiny/small)
+        if not _is_small_model:
+            try:
+                from src.elements_db import scan_query_for_elements
+                matched_db = scan_query_for_elements(user_query)
+                if matched_db:
+                    final_query += "\n" + matched_db
+            except Exception as e:
+                logger.warning(f"Failed to scan elements DB: {e}")
+        
+        if _is_small_model:
+            # Compact directive for tiny/small — preserves output budget
+            theme = random.choice(_DESIGN_THEMES)
+            final_query += (
+                f"\n\n[DESIGN DIRECTIVE]\n"
+                f"Build a COMPLETE, FULL-LENGTH single-file HTML website. Do NOT truncate or stop early. Write every section in full.\n"
+                f"- Dark theme: bg-zinc-950, glassmorphic cards (bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-6)\n"
+                f"- Accent: {theme['primary']}-400 to {theme['primary']}-600. Google Font: {theme['font_body']}.\n"
+                f"- Nav: fixed, bg-zinc-950/80 backdrop-blur-md. Body: pt-28 to clear nav.\n"
+                f"- All text: explicit text color. All buttons: type=\"button\".\n"
+                f"- JS: declare data arrays first. Use event.target.closest('[data-answer]') for delegated clicks.\n"
+                f"REQUIRED: <script src=\"https://cdn.tailwindcss.com\"></script> + Google Font + <script src=\"https://cdn.jsdelivr.net/npm/lucide@latest\"></script> in <head>. Call lucide.createIcons() at end of body script.\n"
+            )
+        else:
+            final_query += _generate_design_directive()
 
     if context:
         final_query = (
