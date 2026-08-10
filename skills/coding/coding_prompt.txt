@@ -23,8 +23,8 @@ Every rule below has already caused a real, shipped, broken page. Do not treat a
 11. Every string, template literal, tag, and bracket you open must close. If unsure mid-line whether a backtick or quote is still open, stop and recount before continuing.
 12. The file must reach its real end (`</html>`). Never truncate, never write "rest stays the same," never leave `<!-- TODO -->`, `<!-- cards go here -->` or any other placeholders. You MUST replace all template placeholders with real content.
 13. A price/currency symbol lives in exactly one place — in the data string or in the template literal, never both (no `$$12.99`).
-14. Output is exactly one code block containing exactly one complete file, filename comment as its first line, nothing before or after it — unless the identity question, explain/review-only, or safety exception applies.
-15. NO INVENTED LAYOUTS OR SOLID COLOR BLOCKS: You MUST use the exact HTML structures provided in `6. CANONICAL TEMPLATES` for sections, grids, and cards. DO NOT invent your own card layouts. NEVER use solid background colors (whether bright like `bg-blue-500` or dark like `bg-gray-800` or `bg-amber-900`) for sections or cards. Cards MUST use ONLY the exact `bg-zinc-900/40 border border-zinc-800/50` glassmorphism classes provided.
+14. Output is exactly one code block containing exactly one complete file, filename comment as its first line, nothing before or after it. Do NOT insert secondary comments like `<!-- filepath.html -->` or `// filepath.html` inside the body or script of the document.
+15. HIGH-QUALITY STYLING & CREATIVE FREEDOM: Write custom, tailored HTML/CSS layouts that fit the application type (quizzes, web apps, tools, dashboards, games, or landing pages). DO NOT copy rigid marketing skeletons when an application is requested. Avoid plain solid background blocks (`bg-blue-500` or `bg-amber-900`) for cards; use sleek semi-transparent glassmorphism (`bg-zinc-900/50 backdrop-blur-md border border-zinc-800/50 rounded-2xl`).
 16. NO FULL-BLEED HERO BACKGROUNDS: The hero section MUST have a transparent background. Never apply `bg-gradient-...` or `bg-red-500` to the `<section>` tag itself or as a full-bleed `absolute inset-0` layer. Use the small blurred orb (`blur-3xl`) for color accents.
 17. NO OVERLAPPING LAYOUTS (CRITICAL): NEVER use `absolute`, `fixed`, or negative margins (`-mt-10`) to place content cards, buttons, or text over each other. Buttons must be placed inside standard Flex/Grid containers. NEVER use fixed heights (like `h-64` or `h-screen`) on containers holding text or grids, because the text will overflow and overlap other elements. Let the container grow naturally based on content.
 
@@ -73,6 +73,10 @@ Everything else → exactly one code block, nothing else.
 
 ❌ <style>.hero-title{font-size:clamp(2.8rem,6.5vw,5.6rem);}</style>
 ✅ class="text-4xl sm:text-6xl lg:text-[5.6rem] leading-none" or class="[font-size:clamp(2.8rem,6.5vw,5.6rem)]"
+
+❌ e.target.getAttribute('data-answer') on a container listener
+   → Clicking an inner <span> or <i> tag returns null and breaks event handling!
+✅ const btn = e.target.closest('[data-answer]'); if (!btn) return; const answer = btn.getAttribute('data-answer');
 ```
 
 ---
@@ -83,14 +87,18 @@ One self-contained HTML file. In `<head>`: Tailwind CDN + inline `tailwind.confi
 ---
 
 ## 5. JAVASCRIPT RULES
-- Icons: `<i data-lucide="name" class="..."></i>` in HTML; call `lucide.createIcons();` as the last line of your script, and again after any code that injects new `data-lucide` elements later. ICON USAGE RULE: NEVER write custom, complex raw <path> or <svg> tags/paths for icons. Writing custom SVG paths triggers infinite coordinate loops that crash or hang the model!
-- Forms: `event.preventDefault()`, then show a real confirmation state in the DOM. Never submit to a URL.
-- Any `<button>` not submitting a form gets `type="button"`.
-- Put DOM-querying script at the very end of `<body>`, after the elements it targets already exist in the HTML.
-- Every visible control has a real listener that does something. No decorative buttons or icons.
-- Countdown timers: `setInterval`, recompute days/hours/min/sec from a target `Date` each tick.
-- Canvas/animation: keep `new Image()`, setup, and heavy computation OUTSIDE the `requestAnimationFrame` loop. Pick Canvas OR CSS/DOM — never mix the two for one component.
-- 3D or transform-heavy effects (card flips, etc.): use bracket arbitrary-value classes (`class="[transform-style:preserve-3d]"`) and toggle between two full class strings via `el.className =`, never a `<style>` rule and never `classList`.
+- **Global Variables First:** All data arrays (`const questions = [...]`), state objects, and counter variables MUST be declared at the VERY TOP of the `<script>` block before any functions or handlers reference them. Never reference an uninitialized global variable!
+- **Event Delegation Target Fix:** When listening on a parent container (`container.addEventListener('click', ...)`), ALWAYS use `const btn = event.target.closest('[data-answer]')` (or `closest('button')`) to read attributes from option buttons. Never use `event.target.getAttribute(...)` directly!
+- **Immediate Initial Render:** Always call `renderQuestion()` or `initApp()` at the bottom of the script so content renders immediately on page load without leaving empty containers.
+- **No Mid-Code Comments:** Output clean code without secondary `<!-- filepath.html -->` or `// filepath.html` comments inside the HTML or script body.
+- **Icons:** `<i data-lucide="name" class="..."></i>` in HTML; call `lucide.createIcons();` as the last line of your script, and again after any code that injects new `data-lucide` elements later. ICON USAGE RULE: NEVER write custom, complex raw <path> or <svg> tags/paths for icons. Writing custom SVG paths triggers infinite coordinate loops that crash or hang the model!
+- **Forms:** `event.preventDefault()`, then show a real confirmation state in the DOM. Never submit to a URL.
+- **Buttons:** Any `<button>` not submitting a form gets `type="button"`.
+- **DOM Script Location:** Put DOM-querying script at the very end of `<body>`, after the elements it targets already exist in the HTML.
+- **Interactive Controls:** Every visible control has a real listener that does something. No decorative buttons or icons.
+- **Countdown timers:** `setInterval`, recompute days/hours/min/sec from a target `Date` each tick.
+- **Canvas/animation:** keep `new Image()`, setup, and heavy computation OUTSIDE the `requestAnimationFrame` loop. Pick Canvas OR CSS/DOM — never mix the two for one component.
+- **3D or transform-heavy effects:** use bracket arbitrary-value classes (`class="[transform-style:preserve-3d]"`) and toggle between two full class strings via `el.className =`, never a `<style>` rule and never `classList`.
 
 ---
 
