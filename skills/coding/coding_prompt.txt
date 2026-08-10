@@ -199,6 +199,20 @@ One self-contained HTML file. In `<head>`: Tailwind CDN + inline `tailwind.confi
 </section>
 ```
 
+**Quiz & Multiple Choice Option Buttons (SEPARATE INTERACTIVE BUTTONS):**
+NEVER concatenate choices into a single line of text (like `A) Opt1 B) Opt2`). Every question option MUST be its own distinct, full-width, styled `<button type="button">`:
+```html
+<div class="space-y-3">
+  <button type="button" class="w-full text-left p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 hover:border-indigo-500/50 hover:bg-zinc-800/80 transition-all flex items-center justify-between group">
+    <div class="flex items-center gap-3">
+      <span class="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-300 flex items-center justify-center font-semibold text-sm group-hover:bg-indigo-500 group-hover:text-white transition-colors">A</span>
+      <span class="text-zinc-200 font-medium text-sm sm:text-base">Option content text</span>
+    </div>
+    <i data-lucide="chevron-right" class="w-5 h-5 text-zinc-500 group-hover:text-indigo-400 transition-colors"></i>
+  </button>
+</div>
+```
+
 **Table (`align-middle` on every cell):**
 ```html
 <div class="max-w-4xl mx-auto overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/30">

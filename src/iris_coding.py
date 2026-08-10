@@ -1195,10 +1195,12 @@ def _generate_design_directive() -> str:
         f"- Primary Accent: {theme['primary']} (use {theme['primary']}-400 through {theme['primary']}-600 for gradients, glow effects, badges, and CTAs)\n"
         f"- Secondary Accent: {theme['secondary']} (use {theme['secondary']}-400 through {theme['secondary']}-600 for secondary buttons and gradient stops)\n"
         f"- Page Background: bg-{theme['bg']} (dark, sleek theme)\n"
-        f"- Card Styling: Semi-transparent glassmorphism cards with `bg-{theme['card_bg']}/50 backdrop-blur-md border border-zinc-800/50 hover:border-{theme['primary']}-500/30 rounded-2xl p-6 lg:p-8 space-y-4 shadow-lg`\n"
+        f"- Header Clearance: If using fixed navigation (`fixed top-0`), the top hero/container MUST use `pt-28` or `pt-32` so content is NEVER covered by the navbar.\n"
+        f"- Card Styling: Semi-transparent glassmorphic cards with `bg-{theme['card_bg']}/50 backdrop-blur-md border border-zinc-800/50 hover:border-{theme['primary']}-500/30 rounded-2xl p-6 lg:p-8 space-y-4 shadow-lg`\n"
         f"- Hero Section: Glowing ambient background orb (`w-96 h-96 bg-{theme['glow_color']} rounded-full blur-3xl -z-10`), gradient text title, supporting subtext, and styled CTA buttons\n"
         f"- Navigation: {nav}\n"
-        f"- Rich Interactivity: Include full, working JavaScript state and interactivity (interactive quiz questions, option selection, score calculation, progress bar, feedback modals, and dynamic transitions)\n"
+        f"- Quiz & Multiple Choice Components: NEVER concatenate multiple answer choices into a single line of text (like `A) Opt1 B) Opt2`). Render EACH choice as its own distinct full-width clickable button (`<button type=\"button\" class=\"w-full text-left p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 hover:border-{theme['primary']}-500/50 ...\">`) arranged in a vertical stack with option letter badges (A, B, C, D) and hover animations.\n"
+        f"- Rich Interactivity: Include full, working JavaScript state and interactive step-by-step question navigation (Question X of Y, progress bar, selected option state, Next/Submit handlers, and dynamic Score Results view).\n"
         f"MANDATORY HEAD & SCRIPTS: Every website HTML MUST include `<script src=\"https://cdn.tailwindcss.com\"></script>`, Google Fonts link (`{theme['font_heading']}` / `{theme['font_body']}`), and `<script src=\"https://cdn.jsdelivr.net/npm/lucide@latest\"></script>` in `<head>`. Call `lucide.createIcons();` inside `<script>` at the end of `<body>` so all icons render properly.\n"
     )
     logger.info(f"[Design Variety] Selected theme: {theme['name']} ({theme['primary']}/{theme['secondary']})")
