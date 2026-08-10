@@ -236,17 +236,8 @@ def _fix_unclosed_code_blocks(text: str) -> str:
 
 
 def get_code_prompt(identity: str) -> str:
-    try:
-        from src.iris_engine import load_generation_config
-        _sz = load_generation_config().get("size", "tiny")
-    except Exception:
-        _sz = "tiny"
-        
-    if _sz in ["large", "max"]:
-        return f"{identity}\nYou are an expert, creative AI software developer and web designer. Your goal is to write clean, production-quality, and highly dynamic code based exactly on the constraints and UI elements provided in the prompt."
-    else:
-        prompt = _load_prompt("coding_prompt.txt")
-        return f"{identity}\n{prompt}"
+    prompt = _load_prompt("coding_prompt.txt")
+    return f"{identity}\n{prompt}"
 
 
 def get_reviewer_prompt(identity: str) -> str:
