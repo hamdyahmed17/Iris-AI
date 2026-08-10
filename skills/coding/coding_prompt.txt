@@ -239,23 +239,26 @@ NEVER concatenate choices into a single line of text (like `A) Opt1 B) Opt2`). E
 </div>
 ```
 
-**Quiz/App Container (use this exact structure — missing max-w + mx-auto causes left-edge layout breakage):**
+**Quiz/App Container — CRITICAL STRUCTURE (wrong nesting = invisible questions):**
+
+The question area and the result screen are **siblings**, NEVER nested. The result screen starts `hidden`; the question area starts visible. JS swaps them.
+
 ```html
-<!-- WRONG: content placed directly in section with no centering wrapper -->
-<!-- RIGHT: -->
 <section id="quiz" class="py-16">
-  <div class="max-w-4xl mx-auto px-6 space-y-8">
-    <!-- progress bar -->
-    <div class="w-full bg-zinc-800/80 rounded-full h-2 overflow-hidden">
-      <div id="progress-fill" class="bg-gradient-to-r from-indigo-500 to-purple-600 h-full transition-all duration-500" style="width: 0%"></div>
+  <div class="max-w-4xl mx-auto px-6 space-y-6">
+    <!-- QUESTION AREA: visible by default, hidden when quiz ends -->
+    <div id="question-area">  <!-- NOT hidden, NOT inside result-screen -->
+      <!-- progress -->
+      <div class="w-full bg-zinc-800 rounded-full h-2 mb-2 overflow-hidden">
+        <div id="progress-fill" class="bg-gradient-to-r from-indigo-500 to-purple-600 h-full transition-all duration-500" style="width:0%"></div>
+      </div>
+      <p id="q-counter" class="text-sm text-zinc-400 text-center mb-6">Question 1 of 5</p>
+      <!-- question text: MUST have explicit text-white -->
+      <h2 id="question-text" class="text-2xl font-bold text-white text-center mb-6"></h2>
+      <!-- options injected by JS: each button MUST have explicit text-white on its spans -->
+      <div id="options-container" class="space-y-3"></div>
     </div>
-    <!-- question counter -->
-    <p id="q-counter" class="text-sm text-zinc-400 text-center">Question 1 of 10</p>
-    <!-- question text -->
-    <h2 id="question-text" class="text-2xl font-bold text-white text-center"></h2>
-    <!-- options injected here by JS -->
-    <div id="options-container" class="space-y-3"></div>
-    <!-- result screen (hidden until quiz ends) -->
+    <!-- RESULT SCREEN: starts hidden, shown when quiz ends. SIBLING of question-area, NOT its child -->
     <div id="result-screen" class="hidden text-center space-y-4 py-12">
       <h2 class="text-3xl font-bold text-white">Quiz Complete!</h2>
       <p id="score-text" class="text-xl text-zinc-300"></p>
@@ -263,6 +266,46 @@ NEVER concatenate choices into a single line of text (like `A) Opt1 B) Opt2`). E
     </div>
   </div>
 </section>
+```
+
+The JS show/hide pattern:
+```javascript
+function showResult() {
+  document.getElementById('question-area').className = 'hidden';
+  document.getElementById('result-screen').className = 'text-center space-y-4 py-12';
+}
+function showQuestion() {
+  document.getElementById('question-area').className = 'block';
+  document.getElementById('result-screen').className = 'hidden';
+}
+```
+
+The injected option button template (innerHTML) — every span MUST have explicit `text-*` class:
+```javascript
+const LETTERS = ['A','B','C','D'];
+let html = '';
+q.options.forEach((opt, i) => {
+  html += `<button type="button" data-index="${i}" class="w-full text-left p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 hover:border-indigo-500/50 transition-all flex items-center gap-3">
+    <span class="w-8 h-8 rounded-lg bg-zinc-800 border border-zinc-700 text-white flex items-center justify-center font-semibold text-sm flex-shrink-0">${LETTERS[i]}</span>
+    <span class="text-zinc-200 font-medium">${opt}</span>
+  </button>`;
+});
+document.getElementById('options-container').innerHTML = html;
+```
+
+**FORBIDDEN quiz nesting patterns:**
+```
+❌ <div id="result-screen" class="hidden">        ← WRONG: question-area nested INSIDE the hidden div
+     <div id="question-area">...</div>           ← This makes question-area always invisible!
+     <div id="result-screen-inner">...</div>
+   </div>
+
+✅ <div id="question-area">...</div>             ← CORRECT: siblings at the same level
+   <div id="result-screen" class="hidden">...</div>
+
+❌ Injected innerHTML without text color:         ← Makes text invisible on dark backgrounds
+   html += `<span>${opt}</span>`
+✅ html += `<span class="text-zinc-200">${opt}</span>`
 ```
 
 **Table (`align-middle` on every cell):**
