@@ -173,7 +173,7 @@ Use these patterns as quality inspiration for component styling. You have full c
 ```html
 <header class="fixed top-0 w-full z-50 bg-zinc-950/80 backdrop-blur-md border-b border-zinc-900">
   <nav class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-    <a href="#" class="flex items-center gap-2 text-white font-bold text-lg">
+    <a href="#" class="flex items-center gap-3 text-white font-bold text-lg whitespace-nowrap">
       <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
         <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
       </div>
