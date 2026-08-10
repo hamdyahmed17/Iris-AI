@@ -94,37 +94,36 @@ One self-contained HTML file. In `<head>`: Tailwind CDN + inline `tailwind.confi
 
 ---
 
-## 6. CANONICAL TEMPLATES
-(CRITICAL RULE) YOU MUST COPY THESE HTML STRUCTURES EXACTLY, BUT YOU MUST REPLACE ALL HTML COMMENTS WITH ACTUAL CONTENT. Do not invent your own flex/grid layouts or unstyled colored blocks. Do not invent your own card designs. You are highly prone to making hideous, garish full-width colored blocks if you invent your own HTML. Copy the `<section>`, grid, and card layouts below verbatim, replacing all placeholder comments (like `<!-- card content -->`) with real, working HTML elements based on the user's request. NEVER output a placeholder comment in your final code.
+## 6. DESIGN PATTERNS & REFERENCE EXAMPLES
+Use these patterns as quality inspiration for component styling. You have full creative freedom to design custom application layouts, stateful wizards, tools, dashboards, and interactive interfaces tailored specifically to what the user asked for.
 
-**Page skeleton:**
+**Page skeleton reference:**
 ```html
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DESCRIPTIVE TITLE</title>
+  <title>APP TITLE</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: { extend: { colors: {
-        canvas: { DEFAULT: '#09090b', card: '#18181b', light: '#27272a' },
-        accent: { DEFAULT: '#8b5cf6', hover: '#7c3aed' }
+        canvas: { DEFAULT: '#09090b' },
+        accent: { DEFAULT: '#8b5cf6' }
       } } }
     }
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/lucide@latest"></script>
 </head>
-<body class="bg-canvas text-white font-sans">
+<body class="bg-canvas text-white font-sans min-h-screen">
   
-  <!-- APP OR MARKETING LAYOUT GOES HERE:
-       ALWAYS include a premium Nav, Hero (with glowing orb background), Content Sections, and Footer for ALL sites and apps. -->
+  <!-- BUILD TAILORED APPLICATION OR PAGE LAYOUT HERE -->
 
   <script>
     lucide.createIcons();
-    // ALL other inline JS here
+    // ALL inline JS logic here
   </script>
 </body>
 </html>
