@@ -86,7 +86,8 @@ One self-contained HTML file. In `<head>`: Tailwind CDN + inline `tailwind.confi
 
 ---
 
-## 5. JAVASCRIPT RULES
+- **Dedicated Dynamic Containers (`innerHTML` Safety):** When dynamically rendering elements with `innerHTML = ...`, ALWAYS target a dedicated inner child container (e.g. `<div id="question-card">`), NEVER the main parent container (`<div id="quiz-container">`) that holds the progress bar, header, or results view! Overwriting parent containers destroys child elements like `#progress-fill` and causes `TypeError: Cannot read properties of null`.
+- **Tailwind Color Shade Numbers:** Color classes in Tailwind (especially in gradients like `from-amber-400 to-yellow-500`) MUST specify explicit numeric shades (e.g. `-400`, `-500`). NEVER use bare color names like `from-yellow` or `to-amber`.
 - **Global Variables First:** All data arrays (`const questions = [...]`), state objects, and counter variables MUST be declared at the VERY TOP of the `<script>` block before any functions or handlers reference them. Never reference an uninitialized global variable!
 - **Event Delegation Target Fix:** When listening on a parent container (`container.addEventListener('click', ...)`), ALWAYS use `const btn = event.target.closest('[data-answer]')` (or `closest('button')`) to read attributes from option buttons. Never use `event.target.getAttribute(...)` directly!
 - **Immediate Initial Render:** Always call `renderQuestion()` or `initApp()` at the bottom of the script so content renders immediately on page load without leaving empty containers.
