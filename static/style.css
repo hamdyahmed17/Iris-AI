@@ -2186,19 +2186,62 @@ body.chat-active .footere {
         left: 0 !important;
     }
 
+    /* ── Mobile: welcome text area ── */
     .center-panel {
-        padding: 0 16px 16px;
+        padding: 0 16px 0;
+        /* Remove bottom padding; input is now fixed */
+        transform: none !important;
+        /* Disable the vertical centering translateY */
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        overflow: hidden;
+        pointer-events: none;
+        /* pass-through so fixed bar is still tappable */
+    }
+
+    body.chat-active .center-panel {
+        transform: none !important;
     }
 
     .welcome-section {
+        pointer-events: auto;
         width: fit-content;
         margin: 0 auto;
         align-items: flex-start;
         text-align: left;
+        padding-bottom: 120px;
+        /* keep text above fixed bar */
+    }
+
+    /* ── Mobile: pin input bar to the bottom ── */
+    .input-area {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 500;
+        padding: 10px 16px 18px;
+        background: var(--bg-color, #0a0a0f);
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        pointer-events: auto;
+    }
+
+    /* Give chat messages enough bottom clearance so last message
+       is never hidden behind the fixed input bar */
+    .chat-messages {
+        padding-bottom: 120px;
     }
 
     .hi-text {
+        font-size: 40px;
         margin: 60px 0 5px 0;
+    }
+
+    .sub-text {
+        font-size: 30px;
     }
 
     .settings-field-row {
@@ -2211,15 +2254,6 @@ body.chat-active .footere {
 
     .message {
         max-width: 100%;
-    }
-
-    .hi-text {
-        font-size: 40px;
-        margin: 60px 0 5px 0;
-    }
-
-    .sub-text {
-        font-size: 30px;
     }
 
     .input-wrapper {
