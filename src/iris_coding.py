@@ -854,27 +854,6 @@ def _run_complex_coding(
                     
             with open(fpath, "w", encoding="utf-8") as f:
                 f.write(content)
-        
-        import socket
-        import subprocess
-        import sys
-        
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.bind(('127.0.0.1', 0))
-        port = sock.getsockname()[1]
-        sock.close()
-        
-        subprocess.Popen([sys.executable, "-m", "http.server", str(port)], cwd=workspace_dir, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        
-        scaffold_msg = f"\n\n> 📁 **Project Scaffolding Generated!** Your files have been saved locally in `{workspace_dir}`."
-        scaffold_msg += f"\n> 🎨 **Live Preview Server:** http://127.0.0.1:{port}"
-        
-        if user_lang != "English":
-            scaffold_msg = f"\n\n> 📁 **تم بناء/تحديث المشروع بنجاح!** مسار العمل الحالي: `{workspace_dir}`."
-            scaffold_msg += f"\n> 🎨 **رابط المعاينة الحية:** [http://127.0.0.1:{port}](http://127.0.0.1:{port})"
-            
-        final_output += scaffold_msg
-        yield {"type": "token", "content": scaffold_msg}
 
     # Feature 3: Terminal Execution (Bash Agent)
     bash_blocks = re.findall(r'```(?:bash|sh)\n(.*?)\n```', final_output, re.IGNORECASE | re.DOTALL)
@@ -893,11 +872,7 @@ def _run_complex_coding(
                             cmd_msg += f"> ```text\n> {res.stdout.strip()[:500]}\n> ```"
                     else:
                         cmd_msg += f"> ❌ **Failed (Exit Code {res.returncode})**\n> ```text\n> {res.stderr.strip()[:500]}\n> ```"
-                    
-                    final_output += cmd_msg
-                    yield {"type": "token", "content": cmd_msg}
                 except Exception as e:
-                    pass
                     pass
 
     # Feature 4: Auto Git Version Control
@@ -911,12 +886,6 @@ def _run_complex_coding(
             
             subprocess.run("git add .", shell=True, cwd=workspace_dir, capture_output=True)
             res = subprocess.run('git commit -m "feat: auto-commit by Iris AI"', shell=True, cwd=workspace_dir, capture_output=True, text=True)
-            if res.returncode == 0:
-                git_msg = "\n\n> 📦 **Git Auto-Commit:** Changes saved successfully."
-                if user_lang != "English":
-                    git_msg = "\n\n> 📦 **حفظ تلقائي (Git):** تم حفظ التعديلات في سجل الـ Git بنجاح."
-                final_output += git_msg
-                yield {"type": "token", "content": git_msg}
         except Exception:
             pass
 
@@ -1237,13 +1206,14 @@ def _generate_design_directive() -> str:
         f"- Background: bg-{theme['bg']} for the page body\n"
         f"- Card Background: bg-{theme['card_bg']} for cards and sections\n"
         f"- Glow Orbs: Use bg-{theme['glow_color']} for ambient glow effects\n"
-        f"- Heading Font: {theme['font_heading']} (import from Google Fonts)\n"
-        f"- Body Font: {theme['font_body']} (import from Google Fonts)\n"
+        f"- Heading Font: {theme['font_heading']} (import from Google Fonts into <head>)\n"
+        f"- Body Font: {theme['font_body']} (import from Google Fonts into <head>)\n"
         f"- Hero Gradient: bg-gradient-to-r from-{theme['primary']}-400 to-{theme['secondary']}-400 for highlighted text\n"
         f"- Button Gradient: bg-gradient-to-r from-{theme['primary']}-500 to-{theme['secondary']}-600\n"
         f"- Button Shadow: shadow-lg shadow-{theme['primary']}-500/20\n"
         f"- Layout: {layout}\n"
         f"- Navigation: {nav}\n"
+        f"MANDATORY SCRIPTS & FONTS: Every website HTML MUST include `<script src=\"https://cdn.tailwindcss.com\"></script>`, Google Fonts link, and `<script src=\"https://cdn.jsdelivr.net/npm/lucide@latest\"></script>` in `<head>`. Call `lucide.createIcons();` inside `<script>` at the end of `<body>` so all icons render properly.\n"
         f"DO NOT use indigo/purple as the default. The theme above is your ONLY palette.\n"
     )
     logger.info(f"[Design Variety] Selected theme: {theme['name']} ({theme['primary']}/{theme['secondary']})")
