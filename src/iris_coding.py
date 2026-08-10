@@ -1183,29 +1183,23 @@ def _is_web_design_request(query: str) -> bool:
 
 
 def _generate_design_directive() -> str:
-    """Generate a random design directive to inject variety into web design outputs."""
+    """Generate a cohesive design directive for web design outputs."""
     theme = random.choice(_DESIGN_THEMES)
     layout = random.choice(_LAYOUT_STYLES)
     nav = random.choice(_NAV_STYLES)
 
     directive = (
         f"\n\n[DESIGN DIRECTIVE — MANDATORY FOR THIS REQUEST]\n"
-        f"You MUST use the following design theme for this website. Do NOT deviate from it:\n"
+        f"You MUST build a complete, highly polished, visually stunning single-file website with state-of-the-art UI design:\n"
         f"- Theme Name: {theme['name']}\n"
-        f"- Primary Color: {theme['primary']} (use {theme['primary']}-400 through {theme['primary']}-600 for accents, gradients, and highlights)\n"
-        f"- Secondary Color: {theme['secondary']} (use {theme['secondary']}-400 through {theme['secondary']}-600 for gradient endpoints and hover states)\n"
-        f"- Background: bg-{theme['bg']} for the page body\n"
-        f"- Card Background: bg-{theme['card_bg']} for cards and sections\n"
-        f"- Glow Orbs: Use bg-{theme['glow_color']} for ambient glow effects\n"
-        f"- Heading Font: {theme['font_heading']} (import from Google Fonts into <head>)\n"
-        f"- Body Font: {theme['font_body']} (import from Google Fonts into <head>)\n"
-        f"- Hero Gradient: bg-gradient-to-r from-{theme['primary']}-400 to-{theme['secondary']}-400 for highlighted text\n"
-        f"- Button Gradient: bg-gradient-to-r from-{theme['primary']}-500 to-{theme['secondary']}-600\n"
-        f"- Button Shadow: shadow-lg shadow-{theme['primary']}-500/20\n"
-        f"- Layout: {layout}\n"
+        f"- Primary Accent: {theme['primary']} (use {theme['primary']}-400 through {theme['primary']}-600 for gradients, glow effects, badges, and CTAs)\n"
+        f"- Secondary Accent: {theme['secondary']} (use {theme['secondary']}-400 through {theme['secondary']}-600 for secondary buttons and gradient stops)\n"
+        f"- Page Background: bg-{theme['bg']} (dark, sleek theme)\n"
+        f"- Card Styling: Semi-transparent glassmorphism cards with `bg-{theme['card_bg']}/50 backdrop-blur-md border border-zinc-800/50 hover:border-{theme['primary']}-500/30 rounded-2xl p-6 lg:p-8 space-y-4 shadow-lg`\n"
+        f"- Hero Section: Glowing ambient background orb (`w-96 h-96 bg-{theme['glow_color']} rounded-full blur-3xl -z-10`), gradient text title, supporting subtext, and styled CTA buttons\n"
         f"- Navigation: {nav}\n"
-        f"MANDATORY SCRIPTS & FONTS: Every website HTML MUST include `<script src=\"https://cdn.tailwindcss.com\"></script>`, Google Fonts link, and `<script src=\"https://cdn.jsdelivr.net/npm/lucide@latest\"></script>` in `<head>`. Call `lucide.createIcons();` inside `<script>` at the end of `<body>` so all icons render properly.\n"
-        f"DO NOT use indigo/purple as the default. The theme above is your ONLY palette.\n"
+        f"- Rich Interactivity: Include full, working JavaScript state and interactivity (interactive quiz questions, option selection, score calculation, progress bar, feedback modals, and dynamic transitions)\n"
+        f"MANDATORY HEAD & SCRIPTS: Every website HTML MUST include `<script src=\"https://cdn.tailwindcss.com\"></script>`, Google Fonts link (`{theme['font_heading']}` / `{theme['font_body']}`), and `<script src=\"https://cdn.jsdelivr.net/npm/lucide@latest\"></script>` in `<head>`. Call `lucide.createIcons();` inside `<script>` at the end of `<body>` so all icons render properly.\n"
     )
     logger.info(f"[Design Variety] Selected theme: {theme['name']} ({theme['primary']}/{theme['secondary']})")
     return directive
@@ -1243,15 +1237,7 @@ def run_stream(user_query: str, history: list, retriever: Any, settings: dict, i
 
     # Inject randomized design directive for web design requests
     if is_web_design:
-        _sz = settings.get("size", "tiny")
-        if _sz in ["large", "max"]:
-            try:
-                from src.elements_db import scan_query_for_elements
-                final_query += "\n" + scan_query_for_elements(user_query)
-            except ImportError:
-                final_query += _generate_design_directive()
-        else:
-            final_query += _generate_design_directive()
+        final_query += _generate_design_directive()
 
     if context:
         final_query = (
