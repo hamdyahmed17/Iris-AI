@@ -1254,12 +1254,12 @@ INDUSTRY_ALIASES = {
     "fitness": ["fitness", "gym", "workout", "exercise", "training", "coach", "athlete", "run", "sport"],
     "real estate": ["real estate", "property", "house", "home", "apartment", "condo", "rent", "buy home"],
     "fashion": ["fashion", "clothing", "wear", "style", "dress", "outfit", "boutique", "apparel", "model"],
-    "law-firm": """['legal', 'attorney', 'lawyer', 'corporate', 'finance']""",
-    "space-exploration": """['space', 'nasa', 'aerospace', 'satellite', 'orbit', 'galaxy', 'astronomy']""",
-    "vintage-clothing": """['thrift', 'retro', 'secondhand', 'antique', 'boutique', '70s', '80s', '90s']""",
-    "cybersecurity": """['security', 'hacker', 'infosec', 'encryption', 'firewall', 'protect', 'vpn']""",
-    "meditation": """['yoga', 'mindfulness', 'zen', 'buddhism', 'calm', 'peace', 'healing', 'therapy']""",
-    "energy-drink": """['beverage', 'caffeine', 'extreme sports', 'action', 'boost', 'fuel']""",
+    "law-firm": ["legal", "attorney", "lawyer", "corporate", "finance"],
+    "space-exploration": ["space", "nasa", "aerospace", "satellite", "orbit", "galaxy", "astronomy"],
+    "vintage-clothing": ["thrift", "retro", "secondhand", "antique", "boutique", "70s", "80s", "90s"],
+    "cybersecurity": ["security", "hacker", "infosec", "encryption", "firewall", "protect", "vpn"],
+    "meditation": ["yoga", "mindfulness", "zen", "buddhism", "calm", "peace", "healing", "therapy"],
+    "energy-drink": ["beverage", "caffeine", "extreme sports", "action", "boost", "fuel"],
     "law": ["law", "lawyer", "attorney", "legal", "court", "justice", "firm", "advocate"],
     "music": ["music", "song", "band", "artist", "album", "singer", "concert", "dj", "sound", "audio", "track"],
     "beauty": ["beauty", "makeup", "cosmetics", "salon", "spa", "skin", "hair", "styling"],
@@ -1270,29 +1270,28 @@ INDUSTRY_ALIASES = {
 }
 
 def scan_query_for_elements(query: str) -> str:
-    """Scans the user query for keywords. If no explicit keywords match a category, it dynamically injects a random high-end element from that category to guarantee maximum variety and dynamic output."""
-    import random
+    """Scans the user query for keywords and returns matched element directives. Only returns content when explicit keywords match."""
     query_lower = query.lower()
     directives = []
     
     categories = {
-        "LAYOUTS": (LAYOUTS, "=== DESIGN LAYOUT ===", 1),
-        "NAV_STYLES": (NAV_STYLES, "=== NAVIGATION STYLE ===", 1),
-        "COLORS": (COLORS, "=== COLOR THEME ===", 1),
-        "ANIMATIONS": (ANIMATIONS, "=== ANIMATIONS ===", 2),
-        "STYLES": (STYLES, "=== DESIGN STYLE ===", 1),
-        "EFFECTS": (EFFECTS, "=== EFFECTS ===", 1),
-        "TYPOGRAPHY": (TYPOGRAPHY, "=== TYPOGRAPHY ===", 1),
-        "BUTTONS": (BUTTONS, "=== BUTTON STYLES ===", 1),
-        "HEROES": (HEROES, "=== HERO SECTION ===", 1),
-        "FOOTERS": (FOOTERS, "=== FOOTER STYLE ===", 1),
-        "SECTIONS": (SECTIONS, "=== SECTION COMPONENTS ===", 1),
-        "HOVER_EFFECTS": (HOVER_EFFECTS, "=== HOVER EFFECTS ===", 1),
-        "BACKGROUNDS": (BACKGROUNDS, "=== BACKGROUNDS ===", 1),
-        "GRADIENTS": (GRADIENTS, "=== GRADIENTS ===", 1)
+        "LAYOUTS": (LAYOUTS, "=== DESIGN LAYOUT ==="),
+        "NAV_STYLES": (NAV_STYLES, "=== NAVIGATION STYLE ==="),
+        "COLORS": (COLORS, "=== COLOR THEME ==="),
+        "ANIMATIONS": (ANIMATIONS, "=== ANIMATIONS ==="),
+        "STYLES": (STYLES, "=== DESIGN STYLE ==="),
+        "EFFECTS": (EFFECTS, "=== EFFECTS ==="),
+        "TYPOGRAPHY": (TYPOGRAPHY, "=== TYPOGRAPHY ==="),
+        "BUTTONS": (BUTTONS, "=== BUTTON STYLES ==="),
+        "HEROES": (HEROES, "=== HERO SECTION ==="),
+        "FOOTERS": (FOOTERS, "=== FOOTER STYLE ==="),
+        "SECTIONS": (SECTIONS, "=== SECTION COMPONENTS ==="),
+        "HOVER_EFFECTS": (HOVER_EFFECTS, "=== HOVER EFFECTS ==="),
+        "BACKGROUNDS": (BACKGROUNDS, "=== BACKGROUNDS ==="),
+        "GRADIENTS": (GRADIENTS, "=== GRADIENTS ===")
     }
 
-    for cat_name, (cat_dict, header, count) in categories.items():
+    for cat_name, (cat_dict, header) in categories.items():
         matched = []
         # Check explicit matches
         for item_name, rules in cat_dict.items():
@@ -1304,12 +1303,6 @@ def scan_query_for_elements(query: str) -> str:
             hex_colors = re.findall(r'#(?:[0-9a-fA-F]{3}){1,2}\b', query)
             if hex_colors:
                 matched.append(f"Requested exact Hex Colors: {', '.join(hex_colors)}. You MUST use these exact colors using Tailwind arbitrary values.")
-                
-        # If no explicit matches, force dynamic random injection
-        if not matched and len(cat_dict) > 0:
-            random_keys = random.sample(list(cat_dict.keys()), min(count, len(cat_dict)))
-            for rk in random_keys:
-                matched.append(f"{cat_name[:-1]} '{rk}' (Dynamically Selected for variety):\n{cat_dict[rk]}")
 
         if matched:
             directives.append(header)
@@ -1320,19 +1313,19 @@ def scan_query_for_elements(query: str) -> str:
     if any(word in query_lower for word in negation_words):
         directives.append("=== NEGATIVE CONSTRAINTS ===")
         directives.append("CRITICAL: The user explicitly used negative constraints ('no', 'without', 'don't', etc.). You MUST carefully read the prompt and absolutely AVOID adding whatever elements they asked to omit.")
-        
-    # Check for "Wow me" instructions
-    wow_words = ["beautiful", "awesome", "stunning", "wow", "amazing", "best", "incredible", "gorgeous", "smart", "attractive", "modern", "premium"]
-    if any(word in query_lower for word in wow_words):
-        directives.append("=== CREATIVE FREEDOM ===")
-        directives.append("The user has asked for a visually stunning, top-tier result. You have full creative freedom to utilize the most advanced, premium Tailwind CSS techniques, complex micro-animations, and striking layouts to WOW the user.")
 
     # Check for industry/domain using semantic aliases
     matched_industries = []
     for industry_name, rules in INDUSTRIES.items():
         aliases = INDUSTRY_ALIASES.get(industry_name, [industry_name])
+        if isinstance(aliases, str):
+            try:
+                import ast
+                aliases = ast.literal_eval(aliases)
+            except Exception:
+                aliases = [a.strip("[]'\" ") for a in aliases.split(",")]
         # If any alias is in the query, apply the industry rules
-        if any(re.search(r'\b' + re.escape(alias) + r'\b', query_lower) for alias in aliases) or industry_name in query_lower:
+        if any(re.search(r'\b' + re.escape(alias) + r'\b', query_lower) for alias in aliases if len(alias) >= 3):
             matched_industries.append(f"Industry '{industry_name}': {rules}")
             
     if matched_industries:
@@ -1340,13 +1333,12 @@ def scan_query_for_elements(query: str) -> str:
         directives.extend(matched_industries)
         directives.append("CRITICAL OVERRIDE: If the user explicitly requested specific colors, animations, effects, or styles (listed above), those specific choices MUST OVERRIDE any conflicting industry defaults. Only use the industry defaults to fill in the gaps for elements the user did not explicitly specify.")
         
-    directives.append("=== ACCESSIBILITY & CONTRAST (CRITICAL) ===")
-    directives.append("CRITICAL OVERRIDE: You MUST ensure high text contrast. Do NOT use white text on light backgrounds (like light pink, light gray, yellow, or white). Do NOT use dark text on dark backgrounds. If the background is light, you MUST use a dark text color (e.g., text-slate-900, text-gray-800). If the background is dark, use a light text color.")
-
-    directives.append("=== NO PLACEHOLDERS OR LAZY CODING (CRITICAL) ===")
-    directives.append("CRITICAL OVERRIDE: You MUST write complete, functional, and fully-fleshed out code. DO NOT use placeholders (like `{currentYear}` or `[Insert Here]`). DO NOT write incomplete sentences or cut off attributes. You MUST generate the ENTIRE component with realistic dummy data.")
-        
     if directives:
-        return "\n\n[ELEMENTS DATABASE DIRECTIVES (MANDATORY)]\n" + "\n".join(directives) + "\n"
+        directives.append("=== ACCESSIBILITY & CONTRAST (CRITICAL) ===")
+        directives.append("CRITICAL OVERRIDE: You MUST ensure high text contrast. Do NOT use white text on light backgrounds (like light pink, light gray, yellow, or white). Do NOT use dark text on dark backgrounds. If the background is light, you MUST use a dark text color (e.g., text-slate-900, text-gray-800). If the background is dark, use a light text color.")
+
+        directives.append("=== NO PLACEHOLDERS OR LAZY CODING (CRITICAL) ===")
+        directives.append("CRITICAL OVERRIDE: You MUST write complete, functional, and fully-fleshed out code. DO NOT use placeholders (like `{currentYear}` or `[Insert Here]`). DO NOT write incomplete sentences or cut off attributes. You MUST generate the ENTIRE component with realistic dummy data.")
+        return "\n\n[MATCHED DESIGN DIRECTIVES FROM ELEMENTS DATABASE]\n" + "\n".join(directives) + "\n"
     
     return ""

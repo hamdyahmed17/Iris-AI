@@ -1237,8 +1237,15 @@ def run_stream(user_query: str, history: list, retriever: Any, settings: dict, i
             
     final_query = user_query
 
-    # Inject randomized design directive for web design requests
+    # Inject matched DB elements and design directive for web design requests
     if is_web_design:
+        try:
+            from src.elements_db import scan_query_for_elements
+            matched_db = scan_query_for_elements(user_query)
+            if matched_db:
+                final_query += "\n" + matched_db
+        except Exception as e:
+            logger.warning(f"Failed to scan elements DB: {e}")
         final_query += _generate_design_directive()
 
     if context:
