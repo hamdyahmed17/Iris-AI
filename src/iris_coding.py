@@ -1256,14 +1256,19 @@ def run_stream(user_query: str, history: list, retriever: Any, settings: dict, i
             # Compact directive for tiny/small — preserves output budget
             theme = random.choice(_DESIGN_THEMES)
             final_query += (
-                f"\n\n[DESIGN DIRECTIVE]\n"
-                f"Build a COMPLETE, FULL-LENGTH single-file HTML website. Do NOT truncate or stop early. Write every section in full.\n"
-                f"- Dark theme: bg-zinc-950, glassmorphic cards (bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-6)\n"
-                f"- Accent: {theme['primary']}-400 to {theme['primary']}-600. Google Font: {theme['font_body']}.\n"
-                f"- Nav: fixed, bg-zinc-950/80 backdrop-blur-md. Body: pt-28 to clear nav.\n"
-                f"- All text: explicit text color. All buttons: type=\"button\".\n"
-                f"- JS: declare data arrays first. Use event.target.closest('[data-answer]') for delegated clicks.\n"
-                f"REQUIRED: <script src=\"https://cdn.tailwindcss.com\"></script> + Google Font + <script src=\"https://cdn.jsdelivr.net/npm/lucide@latest\"></script> in <head>. Call lucide.createIcons() at end of body script.\n"
+                f"\n\n[DESIGN DIRECTIVE — READ EVERY LINE]\n"
+                f"Write a COMPLETE, FULL-LENGTH single-file HTML website. DO NOT stop early or truncate. Finish with </html>.\n"
+                f"STYLE: bg-zinc-950 body, glassmorphic cards (bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-6), "
+                f"accent {theme['primary']}-400→{theme['primary']}-600, Google Font {theme['font_body']}, "
+                f"fixed nav (bg-zinc-950/80 backdrop-blur-md), body pt-28.\n"
+                f"JS RULES (violations break the page):\n"
+                f"  1. Data arrays go first. Quiz option strings = plain answer words only (e.g. \"Paris\") — NEVER \"A) Paris\". Render the A/B/C/D badge letter separately.\n"
+                f"  2. Write ALL data items in full. No '// Add more questions as needed' or any placeholder comment in arrays.\n"
+                f"  3. NEVER call getElementById('x') unless id=\"x\" exists as a real static HTML element — mismatch = TypeError crash.\n"
+                f"  4. NEVER use classList.add/remove/toggle. Use: el.className = '...full new class string...' to change styles.\n"
+                f"  5. Use event.target.closest('[data-answer]') for option click delegation, not event.target.getAttribute.\n"
+                f"  6. Call lucide.createIcons() at script end AND after any innerHTML injection that adds data-lucide icons.\n"
+                f"REQUIRED in <head>: <script src=\"https://cdn.tailwindcss.com\"></script> + Google Font <link> + <script src=\"https://cdn.jsdelivr.net/npm/lucide@latest\"></script>.\n"
             )
         else:
             final_query += _generate_design_directive()
