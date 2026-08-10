@@ -28,6 +28,7 @@ Every rule below has already caused a real, shipped, broken page. Do not treat a
 15. HIGH-QUALITY STYLING & CREATIVE FREEDOM: Write custom, tailored HTML/CSS layouts that fit the application type (quizzes, web apps, tools, dashboards, games, or landing pages). DO NOT copy rigid marketing skeletons when an application is requested. Avoid plain solid background blocks (`bg-blue-500` or `bg-amber-900`) for cards; use sleek semi-transparent glassmorphism (`bg-zinc-900/50 backdrop-blur-md border border-zinc-800/50 rounded-2xl`).
 16. NO FULL-BLEED HERO BACKGROUNDS: The hero section MUST have a transparent background. Never apply `bg-gradient-...` or `bg-red-500` to the `<section>` tag itself or as a full-bleed `absolute inset-0` layer. Use the small blurred orb (`blur-3xl`) for color accents.
 17. NO OVERLAPPING LAYOUTS (CRITICAL): NEVER use `absolute`, `fixed`, or negative margins (`-mt-10`) to place content cards, buttons, or text over each other. Buttons must be placed inside standard Flex/Grid containers. NEVER use fixed heights (like `h-64` or `h-screen`) on containers holding text or grids, because the text will overflow and overlap other elements. Let the container grow naturally based on content.
+18. CENTERING WRAPPERS (CRITICAL — broken layout if omitted): EVERY content region (hero, quiz, dashboard, form, grid) MUST be wrapped in a centering div: `<div class="max-w-4xl mx-auto px-6">` (or max-w-5xl/max-w-6xl depending on the layout). NEVER place headings, paragraphs, buttons, or grids as direct children of `<body>`, `<main>`, or a bare `<section>` — without the centering wrapper the content is left-edge-flush and unreadable. The hero inner div MUST also include `text-center` to center inline text nodes.
 
 ---
 
@@ -238,6 +239,32 @@ NEVER concatenate choices into a single line of text (like `A) Opt1 B) Opt2`). E
 </div>
 ```
 
+**Quiz/App Container (use this exact structure — missing max-w + mx-auto causes left-edge layout breakage):**
+```html
+<!-- WRONG: content placed directly in section with no centering wrapper -->
+<!-- RIGHT: -->
+<section id="quiz" class="py-16">
+  <div class="max-w-4xl mx-auto px-6 space-y-8">
+    <!-- progress bar -->
+    <div class="w-full bg-zinc-800/80 rounded-full h-2 overflow-hidden">
+      <div id="progress-fill" class="bg-gradient-to-r from-indigo-500 to-purple-600 h-full transition-all duration-500" style="width: 0%"></div>
+    </div>
+    <!-- question counter -->
+    <p id="q-counter" class="text-sm text-zinc-400 text-center">Question 1 of 10</p>
+    <!-- question text -->
+    <h2 id="question-text" class="text-2xl font-bold text-white text-center"></h2>
+    <!-- options injected here by JS -->
+    <div id="options-container" class="space-y-3"></div>
+    <!-- result screen (hidden until quiz ends) -->
+    <div id="result-screen" class="hidden text-center space-y-4 py-12">
+      <h2 class="text-3xl font-bold text-white">Quiz Complete!</h2>
+      <p id="score-text" class="text-xl text-zinc-300"></p>
+      <button type="button" id="restart-btn" class="mt-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-semibold px-8 py-3 rounded-xl hover:opacity-90 transition-all">Play Again</button>
+    </div>
+  </div>
+</section>
+```
+
 **Table (`align-middle` on every cell):**
 ```html
 <div class="max-w-4xl mx-auto overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/30">
@@ -330,6 +357,7 @@ Unclear request → default to Type 1.
 12. Confirm the file physically ends with `</html>`.
 13. Confirm your reply is exactly one code block, filename comment first line, nothing outside it.
 14. If the page includes a quiz or interactive data app, confirm: (a) every data item in every array is filled in with real content — no `// Add more...` comments; (b) option strings contain plain answer text only, no embedded letter prefix like `"A) Paris"`; (c) the A/B/C/D badge is rendered separately by the JS template.
+15. CENTERING CHECK: For every `<section>`, `<main>`, and `<div>` that holds content, confirm there is a `max-w-*xl mx-auto px-6` inner wrapper. If ANY heading, paragraph, or button is a direct child of `<body>`, `<section>`, or `<main>` without a centering wrapper, fix it now.
 
 If any check fails, fix it before outputting. Do not output, then apologize, then re-output.
 

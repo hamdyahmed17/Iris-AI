@@ -1242,15 +1242,15 @@ def run_stream(user_query: str, history: list, retriever: Any, settings: dict, i
         _sz = settings.get("size", "tiny") if isinstance(settings, dict) else "tiny"
         _is_small_model = _sz in ["tiny", "small"]
         
-        # Only inject DB elements for large/max (too much context for tiny/small)
-        if not _is_small_model:
-            try:
-                from src.elements_db import scan_query_for_elements
-                matched_db = scan_query_for_elements(user_query)
-                if matched_db:
-                    final_query += "\n" + matched_db
-            except Exception as e:
-                logger.warning(f"Failed to scan elements DB: {e}")
+        # Inject DB elements for ALL model sizes — scan_query_for_elements only returns
+        # content when explicit keywords match, so it won't bloat context for plain requests
+        try:
+            from src.elements_db import scan_query_for_elements
+            matched_db = scan_query_for_elements(user_query)
+            if matched_db:
+                final_query += "\n" + matched_db
+        except Exception as e:
+            logger.warning(f"Failed to scan elements DB: {e}")
         
         if _is_small_model:
             # Compact directive for tiny/small — preserves output budget
@@ -1261,6 +1261,10 @@ def run_stream(user_query: str, history: list, retriever: Any, settings: dict, i
                 f"STYLE: bg-zinc-950 body, glassmorphic cards (bg-zinc-900/50 border border-zinc-800/50 rounded-2xl p-6), "
                 f"accent {theme['primary']}-400→{theme['primary']}-600, Google Font {theme['font_body']}, "
                 f"fixed nav (bg-zinc-950/80 backdrop-blur-md), body pt-28.\n"
+                f"LAYOUT RULES (wrong placement breaks the UI):\n"
+                f"  - Hero section: MUST have class='relative overflow-hidden py-24 lg:py-32'. Inner div MUST have class='max-w-4xl mx-auto px-6 text-center space-y-8'. ALL hero content must be text-center and horizontally centered.\n"
+                f"  - Quiz/app containers: MUST have class='max-w-4xl mx-auto px-6' wrapper div. Without max-w + mx-auto, content bleeds to the left viewport edge.\n"
+                f"  - NEVER place content directly inside <body> or <main> without a centering wrapper div.\n"
                 f"JS RULES (violations break the page):\n"
                 f"  1. Data arrays go first. Quiz option strings = plain answer words only (e.g. \"Paris\") — NEVER \"A) Paris\". Render the A/B/C/D badge letter separately.\n"
                 f"  2. Write ALL data items in full. No '// Add more questions as needed' or any placeholder comment in arrays.\n"
