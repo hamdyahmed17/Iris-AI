@@ -2390,8 +2390,9 @@ body.chat-active .footere {
     }
 
     /* When keyboard is active, move welcome greeting just a little bit above */
-    body.keyboard-open .welcome-section {
-        top: 32% !important;
+    body.keyboard-open .welcome-section,
+    body:has(#chatInput:focus) .welcome-section {
+        top: 26% !important;
         transform: translateY(-50%) !important;
     }
 
@@ -2404,13 +2405,9 @@ body.chat-active .footere {
         font-weight: 700;
         margin: 0 0 6px 0;
         text-align: left;
-        display: inline-block;
-        width: fit-content;
-        background: linear-gradient(to right, var(--text-primary), transparent);
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        color: transparent;
+        color: var(--text-primary, #ffffff) !important;
+        -webkit-text-fill-color: var(--text-primary, #ffffff) !important;
+        background: none !important;
     }
 
     .sub-text {
@@ -2420,11 +2417,10 @@ body.chat-active .footere {
         display: inline-block;
         width: fit-content;
         margin: 0;
-        background: linear-gradient(to right, var(--text-primary), transparent);
+        background: linear-gradient(to right, var(--text-primary) 30%, rgba(255, 255, 255, 0.35) 100%);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
-        color: transparent;
     }
 
     /* ── Input area: prevent touch drag from scrolling page behind ── */
