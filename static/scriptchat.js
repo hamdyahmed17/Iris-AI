@@ -660,8 +660,8 @@ document.addEventListener("DOMContentLoaded", () => {
         let isThoughtClosed = true;
         let firstThoughtId = "";
 
-        const startTags = ['<think>', '<|thought_start|>', '<thought>', '<z>', '[thinking]'];
-        const endTags = ['</think>', '<|thought_end|>', '</thought>', '</z>', '[answer]', '[/thinking]'];
+        const startTags = ['<think>', '<|thought_start|>', '<thought>', '<z>', '[thinking]', '<thinking>', '<reasoning>'];
+        const endTags = ['</think>', '<|thought_end|>', '</thought>', '</z>', '[answer]', '[/thinking]', '</thinking>', '</reasoning>'];
         
         while (true) {
             let lowestIdx = -1;
@@ -684,7 +684,7 @@ document.addEventListener("DOMContentLoaded", () => {
             let afterThought = "";
             let currentIsClosed = false;
             
-            const tagRegex = /(<think>|<\|thought_start\|>|<thought>|<z>|\[thinking\]|<\/think>|<\|thought_end\|>|<\/thought>|<\/z>|\[answer\]|\[\/thinking\])/gi;
+            const tagRegex = /(<think>|<\|thought_start\|>|<thought>|<z>|\[thinking\]|<thinking>|<reasoning>|<\/think>|<\|thought_end\|>|<\/thought>|<\/z>|\[answer\]|\[\/thinking\]|<\/thinking>|<\/reasoning>)/gi;
             
             let match;
             let lastCloseIdx = -1;
