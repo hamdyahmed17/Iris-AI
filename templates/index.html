@@ -94,7 +94,6 @@
             </div>
             
 
-
         </div>
 
         <div class="search-bar-container" id="searchBarContainer">
@@ -122,6 +121,17 @@
             <p class="search-empty" id="searchEmpty">No chats match your search.</p>
         </div>
 
+            </div>
+
+            <!-- Sidebar bottom: Settings (visible on mobile, like Gemini) -->
+            <div class="sidebar-bottom-section" id="sidebarBottomSection">
+                <div class="nav-item sidebar-settings-nav" id="sidebarSettingsBtn" aria-label="Settings">
+                    <svg class="main-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span class="nav-text">Settings</span>
+                </div>
             </div>
         </div>
     </aside>
@@ -648,6 +658,27 @@
     <script src="/static/voice.js?v=16"></script>
     <script src="{{ url_for('static', filename='settings.js') }}?v=16"></script>
     <script src="{{ url_for('static', filename='setup.js') }}?v=16"></script>
+    <script>
+    /* Sidebar settings button — opens settings panel (reuses existing settingsBtn logic) */
+    document.addEventListener('DOMContentLoaded', function() {
+        var sidebarSettingsBtn = document.getElementById('sidebarSettingsBtn');
+        if (sidebarSettingsBtn) {
+            sidebarSettingsBtn.addEventListener('click', function() {
+                /* Trigger the same settings panel as the main settingsBtn */
+                var mainBtn = document.getElementById('settingsBtn');
+                if (mainBtn) mainBtn.click();
+                /* Close sidebar on mobile after opening settings */
+                if (window.innerWidth <= 768) {
+                    var toggleBtn = document.getElementById('toggleBtn');
+                    var sidebar = document.getElementById('sidebar');
+                    if (sidebar && sidebar.classList.contains('expanded') && toggleBtn) {
+                        toggleBtn.click();
+                    }
+                }
+            });
+        }
+    });
+    </script>
 </body>
 
 </html>
