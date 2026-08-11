@@ -240,6 +240,15 @@ def get_code_prompt(identity: str) -> str:
     return f"{identity}\n{prompt}"
 
 
+def get_large_code_prompt(identity: str) -> str:
+    """Free-form creative system prompt for large/max models.
+    Uses large_prompt.txt which has no rigid WEBSITE TYPE LOOKUP table
+    or static layout skeletons — the model builds the site from scratch,
+    guided only by DB element directives injected into the user query."""
+    prompt = _load_prompt("large_prompt.txt")
+    return f"{identity}\n{prompt}"
+
+
 def get_reviewer_prompt(identity: str) -> str:
     prompt = _load_prompt("reviewer_prompt.txt")
     return f"{identity}\n{prompt}"
@@ -1241,6 +1250,11 @@ def run_stream(user_query: str, history: list, retriever: Any, settings: dict, i
     if is_web_design:
         _sz = settings.get("size", "tiny") if isinstance(settings, dict) else "tiny"
         _is_small_model = _sz in ["tiny", "small"]
+        _is_large_model = _sz in ["large", "max"]
+
+        # For large/max: enable free-form creative mode (overrides coding_prompt.txt)
+        if _is_large_model:
+            settings['_large_creative_mode'] = True
         
         # Inject DB elements for ALL model sizes — scan_query_for_elements only returns
         # content when explicit keywords match, so it won't bloat context for plain requests
@@ -1248,7 +1262,18 @@ def run_stream(user_query: str, history: list, retriever: Any, settings: dict, i
             from src.elements_db import scan_query_for_elements
             matched_db = scan_query_for_elements(user_query)
             if matched_db:
-                final_query += "\n" + matched_db
+                if _is_large_model:
+                    # For large/max: frame DB directives as a creative palette brief,
+                    # not as rigid constraints — the model should own the design decisions
+                    final_query += (
+                        "\n\n[CREATIVE PALETTE — FROM IRIS DESIGN DATABASE]\n"
+                        "The following directives are your creative palette for this request. "
+                        "Faithfully implement every color, animation, effect, and style listed below. "
+                        "You have FULL creative freedom over structure and layout — use these elements "
+                        "as ingredients to build something original, not a generic template.\n"
+                    ) + matched_db
+                else:
+                    final_query += "\n" + matched_db
         except Exception as e:
             logger.warning(f"Failed to scan elements DB: {e}")
         
@@ -1279,8 +1304,11 @@ def run_stream(user_query: str, history: list, retriever: Any, settings: dict, i
                 f"  6. Call lucide.createIcons() at script end AND after any innerHTML injection that adds data-lucide icons.\n"
                 f"REQUIRED in <head>: <script src=\"https://cdn.tailwindcss.com\"></script> + Google Font <link> + <script src=\"https://cdn.jsdelivr.net/npm/lucide@latest\"></script>.\n"
             )
-        else:
+        elif not _is_large_model:
+            # medium model: standard design directive
             final_query += _generate_design_directive()
+        # large/max: no extra directive injected — the large_prompt.txt system prompt
+        # and the DB palette above give the model everything it needs
 
     if context:
         final_query = (

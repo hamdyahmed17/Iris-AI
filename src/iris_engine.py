@@ -1454,6 +1454,22 @@ def _stream_tokens(
         if system_prompt_override is not None
         else _system_prompt_for(role)
     )
+
+    # For large/max web design requests: swap CODE prompt to free-form creative brief.
+    # Only applies when no explicit system_prompt_override was given (e.g. reviewer passes
+    # its own override, which must not be replaced).
+    if (
+        system_prompt_override is None
+        and role == ModelRole.CODE
+        and isinstance(settings, dict)
+        and settings.get("_large_creative_mode")
+    ):
+        try:
+            from src.iris_coding import get_large_code_prompt
+            sys_prompt = get_large_code_prompt(IRIS_IDENTITY)
+        except Exception as _lcp_e:
+            logger.warning(f"[Iris] Failed to load large_prompt.txt, falling back to coding_prompt.txt: {_lcp_e}")
+
     if (
         role not in (ModelRole.TRIAGE, ModelRole.ROUTER)
         and messages
