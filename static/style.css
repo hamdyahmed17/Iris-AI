@@ -2373,8 +2373,8 @@ body.chat-active .footere {
 
     .welcome-section {
         position: absolute !important;
-        top: 140px !important;
-        transform: none !important;
+        top: 45% !important;
+        transform: translateY(-50%) !important;
         left: 24px !important;
         right: 24px !important;
         width: auto !important;
@@ -2386,6 +2386,14 @@ body.chat-active .footere {
         text-align: left !important;
         pointer-events: none !important;
         z-index: 100 !important;
+        transition: top 0.35s var(--ease-out-expo), transform 0.35s var(--ease-out-expo) !important;
+    }
+
+    /* When keyboard is active, move welcome greeting a little bit above so it remains visible */
+    body.keyboard-open .welcome-section,
+    body:has(#chatInput:focus) .welcome-section {
+        top: 90px !important;
+        transform: translateY(0) !important;
     }
 
     body.chat-active .welcome-section {
