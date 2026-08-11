@@ -99,3 +99,31 @@ document.addEventListener('DOMContentLoaded', () => {
         if (initialOpt) initialOpt.classList.add('selected');
     }
 });
+
+// Mobile Keyboard tracking via visualViewport
+(function setupMobileKeyboard() {
+    function updateMobileKeyboard() {
+        if (window.innerWidth > 768) return;
+        if (window.visualViewport) {
+            const viewportHeight = window.visualViewport.height;
+            const windowHeight = window.innerHeight;
+            // The difference is the keyboard height
+            let keyboardHeight = Math.max(0, windowHeight - viewportHeight);
+            
+            // Set CSS variable to push the typing bar up
+            document.documentElement.style.setProperty('--keyboard-height', `${keyboardHeight}px`);
+
+            if (keyboardHeight > 50) {
+                document.body.classList.add('keyboard-visible');
+            } else {
+                document.body.classList.remove('keyboard-visible');
+            }
+        }
+    }
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', updateMobileKeyboard);
+        window.visualViewport.addEventListener('scroll', updateMobileKeyboard);
+        // Initial setup
+        setTimeout(updateMobileKeyboard, 100);
+    }
+})();

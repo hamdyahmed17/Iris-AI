@@ -2393,6 +2393,11 @@ body.chat-active .footere {
         display: none !important;
     }
 
+    body.keyboard-visible .welcome-section {
+        top: 25% !important;
+        transform: translateY(-50%) !important;
+    }
+
     .hi-text {
         font-size: 42px;
         font-weight: 700;
@@ -2424,7 +2429,7 @@ body.chat-active .footere {
     /* ── Input area: make transparent so input-wrapper is the ONLY bar ── */
     .input-area {
         position: fixed;
-        bottom: 0;
+        bottom: var(--keyboard-height, 0px);
         left: 0;
         right: 0;
         z-index: 500;
@@ -2434,7 +2439,7 @@ body.chat-active .footere {
         border: none !important;
         box-shadow: none !important;
         pointer-events: none !important;
-        transition: none !important;
+        transition: bottom 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important;
     }
 
     /* Remove lighting, glows, borders, and shadows around typing bar */
