@@ -1302,6 +1302,9 @@ body.chat-active .center-panel {
 
 #chatInput::placeholder {
     color: var(--text-dim);
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
 }
 
 
@@ -2342,22 +2345,22 @@ body.chat-active .footere {
         left: 0 !important;
     }
 
-    /* ── Center panel & Welcome section: dead center on mobile ── */
+    /* ── Center panel & Welcome section: left-aligned like laptop/PC, top-anchored so soft keyboard doesn't squish it ── */
     body:not(.chat-active) .chat-messages {
         display: none !important;
     }
 
     .center-panel {
-        padding: 0 20px;
+        padding: 0 24px;
         transform: none !important;
         display: flex;
         flex-direction: column;
-        justify-content: center;
-        align-items: center;
+        justify-content: flex-start;
+        align-items: flex-start;
         flex: 1;
         height: 100%;
-        margin: auto 0;
-        padding-bottom: 80px;
+        margin: 0;
+        padding-top: 100px;
         min-height: 0;
         overflow: hidden !important;
     }
@@ -2366,35 +2369,42 @@ body.chat-active .footere {
         transform: none !important;
         flex: 0;
         height: auto;
-        padding-bottom: 0;
+        padding-top: 0;
     }
 
     .welcome-section {
         width: 100%;
-        margin: 0 auto;
+        margin: 0;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
+        align-items: flex-start;
+        justify-content: flex-start;
+        text-align: left;
         flex: none;
     }
 
     .hi-text {
-        font-size: 36px;
+        font-size: 42px;
+        font-weight: 700;
         margin: 0 0 6px 0;
-        text-align: center;
-        width: 100%;
-        background: linear-gradient(to right, var(--text-primary), rgba(255, 255, 255, 0.4));
+        text-align: left;
+        width: auto;
+        background: linear-gradient(to right, var(--text-primary), transparent);
         -webkit-background-clip: text;
         background-clip: text;
+        -webkit-text-fill-color: transparent;
     }
 
     .sub-text {
-        font-size: 24px;
-        text-align: center;
-        width: 100%;
+        font-size: 30px;
+        font-weight: 600;
+        text-align: left;
+        width: auto;
         margin: 0;
+        background: linear-gradient(to right, var(--text-primary), transparent);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
     }
 
     /* ── Input area: prevent touch drag from scrolling page behind ── */
@@ -2427,6 +2437,20 @@ body.chat-active .footere {
 
     .input-wrapper * {
         box-shadow: none !important;
+    }
+
+    #chatInput {
+        height: 38px !important;
+        min-height: 38px !important;
+        line-height: 22px !important;
+        padding: 8px 4px !important;
+        overflow-y: hidden !important;
+    }
+
+    #chatInput::placeholder {
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
     }
 
     /* ── When chat IS active, allow scrolling ONLY inside .chat-messages ── */

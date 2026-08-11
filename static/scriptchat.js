@@ -336,7 +336,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!chatInput) return;
         const currentChat = chats.find(c => c.id === currentChatId);
         const isTemp = currentChat && currentChat.isTemp;
-        chatInput.placeholder = isTemp ? "Ask anything (Incognito)" : "Ask anything";
+        if (window.innerWidth <= 768 && isTemp) {
+            chatInput.placeholder = "Ask (Incognito)";
+        } else {
+            chatInput.placeholder = isTemp ? "Ask anything (Incognito)" : "Ask anything";
+        }
     }
 
     function exitChatMode() {
