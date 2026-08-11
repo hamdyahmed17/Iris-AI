@@ -649,33 +649,76 @@ document.addEventListener("DOMContentLoaded", () => {
             return id;
         });
 
-        // 2. Extract Think Block (Internal)
+        // 2. Extract Think Block (Internal) - with nesting support
         let combinedThought = "";
         let isThoughtClosed = true;
         let firstThoughtId = "";
 
-        work = work.replace(/(?:<think>|<\|thought_start\|>|<thought>|<z>|\[thinking\])([\s\S]*?)(?:<\/think>|<\|thought_end\|>|<\/thought>|<\/z>|\[answer\]|\[\/thinking\]|$)/gi, (match, p1) => {
-            const content = p1.trim();
-            if (!content) return '';
-
-            const isClosed = /(?:<\/think>|<\|thought_end\|>|<\/thought>)$/i.test(match);
-            isThoughtClosed = isClosed;
-
-            if (combinedThought === "") {
-                combinedThought = content;
-                firstThoughtId = `@@@THOUGHT_${blocks.length}@@@`;
-                blocks.push({ type: 'thought', content: '', isClosed: true });
-                return firstThoughtId;
-            } else {
-                combinedThought += "\n\n" + content;
-                return '';
+        const startTags = ['<think>', '<|thought_start|>', '<thought>', '<z>', '[thinking]'];
+        const endTags = ['</think>', '<|thought_end|>', '</thought>', '</z>', '[answer]', '[/thinking]'];
+        
+        while (true) {
+            let lowestIdx = -1;
+            let matchedStartTag = "";
+            for (const tag of startTags) {
+                const idx = work.toLowerCase().indexOf(tag.toLowerCase());
+                if (idx !== -1 && (lowestIdx === -1 || idx < lowestIdx)) {
+                    lowestIdx = idx;
+                    matchedStartTag = work.substring(idx, idx + tag.length);
+                }
             }
-        });
-
-        if (combinedThought !== "") {
-            const blockIndex = parseInt(firstThoughtId.match(/\d+/)[0]);
-            blocks[blockIndex].content = combinedThought;
-            blocks[blockIndex].isClosed = isThoughtClosed;
+            
+            if (lowestIdx === -1) break;
+            
+            const beforeThought = work.substring(0, lowestIdx);
+            let remaining = work.substring(lowestIdx + matchedStartTag.length);
+            
+            let depth = 1;
+            let thoughtContent = "";
+            let afterThought = "";
+            let currentIsClosed = false;
+            
+            const tagRegex = /(<think>|<\|thought_start\|>|<thought>|<z>|\[thinking\]|<\/think>|<\|thought_end\|>|<\/thought>|<\/z>|\[answer\]|\[\/thinking\])/gi;
+            
+            let match;
+            while ((match = tagRegex.exec(remaining)) !== null) {
+                const tagStr = match[0].toLowerCase();
+                const isOpen = startTags.some(t => t.toLowerCase() === tagStr);
+                
+                if (isOpen) {
+                    depth++;
+                } else {
+                    depth--;
+                }
+                
+                if (depth === 0) {
+                    thoughtContent = remaining.substring(0, match.index);
+                    afterThought = remaining.substring(match.index + match[0].length);
+                    currentIsClosed = true;
+                    break;
+                }
+            }
+            
+            if (depth > 0) {
+                thoughtContent = remaining;
+                afterThought = "";
+                currentIsClosed = false;
+            }
+            
+            if (combinedThought === "") {
+                combinedThought = thoughtContent.trim();
+                firstThoughtId = `@@@THOUGHT_${blocks.length}@@@`;
+                isThoughtClosed = currentIsClosed;
+                blocks.push({ type: 'thought', content: combinedThought, isClosed: isThoughtClosed });
+                work = beforeThought + firstThoughtId + afterThought;
+            } else {
+                combinedThought += "\n\n" + thoughtContent.trim();
+                const blockIndex = parseInt(firstThoughtId.match(/\d+/)[0]);
+                blocks[blockIndex].content = combinedThought;
+                blocks[blockIndex].isClosed = currentIsClosed;
+                isThoughtClosed = currentIsClosed;
+                work = beforeThought + afterThought;
+            }
         }
 
         work = work.replace(/<coding>([\s\S]*?)(?:<\/coding>|$)/gi, (match, p1) => {
