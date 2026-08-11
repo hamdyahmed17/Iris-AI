@@ -45,6 +45,7 @@
     padding: 0;
     box-sizing: border-box;
     font-family: 'Outfit', sans-serif;
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -191,15 +192,16 @@ body {
 
 .icon-btn {
     background: none;
-    border: none;
+    border: 1px solid transparent;
     color: var(--text-primary);
     cursor: pointer;
     padding: 8px;
     border-radius: 14px;
-    transition: all 0.25s var(--ease-out-quart);
+    transition: all 0.2s var(--ease-out-quart);
     display: flex;
     justify-content: center;
     align-items: center;
+    outline: none;
 }
 
 .icon-btn:hover {
@@ -209,6 +211,8 @@ body {
 
 .icon-btn:active {
     transform: scale(0.95);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--panel-border, rgba(255, 255, 255, 0.15));
 }
 
 .nav-item {
@@ -2207,20 +2211,41 @@ body.chat-active .footere {
 
     .top-bar-left .custom-model-btn {
         margin: 0;
-        padding: 4px 8px;
+        padding: 5px 10px;
         height: auto;
         font-size: 15px;
         font-weight: 600;
         color: var(--text-primary, #ffffff);
-        border: none !important;
+        border: 1px solid transparent !important;
+        border-radius: 12px !important;
         box-shadow: none !important;
         background: transparent !important;
+        transition: all 0.15s ease !important;
+        outline: none !important;
+        -webkit-tap-highlight-color: transparent !important;
+    }
+
+    .top-bar-left .custom-model-btn:active,
+    .top-bar-left .custom-model-btn:focus {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        border-radius: 12px !important;
+        transform: scale(0.96);
     }
 
     .top-bar-left .custom-model-btn span {
         font-size: 15px !important;
         font-weight: 600 !important;
         color: var(--text-primary, #ffffff) !important;
+    }
+
+    /* Mobile active press effect with borders (like PC/laptop) */
+    .icon-btn:active,
+    .action-btn:active {
+        background: rgba(255, 255, 255, 0.08) !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        border-radius: 12px !important;
+        transform: scale(0.95) !important;
     }
 
     .top-bar-left .custom-model-menu {
