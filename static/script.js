@@ -100,30 +100,39 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// Mobile Keyboard tracking via visualViewport
+// Mobile Keyboard tracking via window resize (for native resizes-content)
 (function setupMobileKeyboard() {
+    if (window.innerWidth > 768) return;
+    
+    let initialHeight = window.innerHeight;
+    
     function updateMobileKeyboard() {
-        if (window.innerWidth > 768) return;
-        if (window.visualViewport) {
-            const viewportHeight = window.visualViewport.height;
-            const windowHeight = window.innerHeight;
-            // The difference is the keyboard height
-            let keyboardHeight = Math.max(0, windowHeight - viewportHeight);
-            
-            // Set CSS variable to push the typing bar up
-            document.documentElement.style.setProperty('--keyboard-height', `${keyboardHeight}px`);
-
-            if (keyboardHeight > 50) {
-                document.body.classList.add('keyboard-visible');
-            } else {
-                document.body.classList.remove('keyboard-visible');
+        const currentHeight = window.innerHeight;
+        // If height shrunk by more than 150px, keyboard is likely open
+        if (initialHeight - currentHeight > 150) {
+            document.body.classList.add('keyboard-visible');
+        } else {
+            document.body.classList.remove('keyboard-visible');
+            // Update initial height in case of orientation change
+            if (currentHeight > initialHeight) {
+                initialHeight = currentHeight;
             }
         }
     }
-    if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', updateMobileKeyboard);
-        window.visualViewport.addEventListener('scroll', updateMobileKeyboard);
-        // Initial setup
-        setTimeout(updateMobileKeyboard, 100);
+    window.addEventListener('resize', updateMobileKeyboard);
+    
+    // Focus fallbacks
+    const chatInput = document.getElementById('chatInput');
+    if (chatInput) {
+        chatInput.addEventListener('focus', () => {
+            setTimeout(() => document.body.classList.add('keyboard-visible'), 200);
+        });
+        chatInput.addEventListener('blur', () => {
+            setTimeout(() => {
+                if (window.innerHeight >= initialHeight - 150) {
+                    document.body.classList.remove('keyboard-visible');
+                }
+            }, 200);
+        });
     }
 })();
