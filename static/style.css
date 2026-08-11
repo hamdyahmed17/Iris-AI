@@ -2345,7 +2345,7 @@ body.chat-active .footere {
         left: 0 !important;
     }
 
-    /* ── Center panel & Welcome section: left-aligned like laptop/PC, top-anchored so soft keyboard doesn't squish it ── */
+    /* ── Center panel & Welcome section: fixed top position so virtual keyboard NEVER moves the greeting text ── */
     body:not(.chat-active) .chat-messages {
         display: none !important;
     }
@@ -2360,7 +2360,6 @@ body.chat-active .footere {
         flex: 1;
         height: 100%;
         margin: 0;
-        padding-top: 100px;
         min-height: 0;
         overflow: hidden !important;
     }
@@ -2373,14 +2372,23 @@ body.chat-active .footere {
     }
 
     .welcome-section {
-        width: 100%;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: flex-start;
-        text-align: left;
-        flex: none;
+        position: fixed !important;
+        top: 110px !important;
+        left: 24px !important;
+        right: 24px !important;
+        width: auto !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        pointer-events: none !important;
+        z-index: 100 !important;
+    }
+
+    body.chat-active .welcome-section {
+        display: none !important;
     }
 
     .hi-text {
@@ -2388,7 +2396,8 @@ body.chat-active .footere {
         font-weight: 700;
         margin: 0 0 6px 0;
         text-align: left;
-        width: auto;
+        display: inline-block;
+        width: fit-content;
         background: linear-gradient(to right, var(--text-primary), transparent);
         -webkit-background-clip: text;
         background-clip: text;
@@ -2399,7 +2408,8 @@ body.chat-active .footere {
         font-size: 30px;
         font-weight: 600;
         text-align: left;
-        width: auto;
+        display: inline-block;
+        width: fit-content;
         margin: 0;
         background: linear-gradient(to right, var(--text-primary), transparent);
         -webkit-background-clip: text;
