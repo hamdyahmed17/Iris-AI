@@ -2403,11 +2403,6 @@ body.chat-active .footere {
         display: none !important;
     }
 
-    body.keyboard-visible .welcome-section {
-        top: 32% !important;
-        transform: translateY(-50%) !important;
-    }
-
     .hi-text {
         font-size: 42px;
         font-weight: 700;

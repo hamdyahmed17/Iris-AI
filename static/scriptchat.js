@@ -371,6 +371,9 @@ document.addEventListener("DOMContentLoaded", () => {
         chatMessages.innerHTML = '';
         exitChatMode();
         window.saveAppUIState();
+        if (sidebar && sidebar.classList.contains('expanded')) {
+            sidebar.classList.remove('expanded');
+        }
     }
 
     function loadChat(id) {
@@ -392,6 +395,9 @@ document.addEventListener("DOMContentLoaded", () => {
         updatePlaceholder();
         renderChatList();
         window.saveAppUIState();
+        if (sidebar && sidebar.classList.contains('expanded')) {
+            sidebar.classList.remove('expanded');
+        }
     }
 
     function deleteChat(id) {
