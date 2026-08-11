@@ -99,3 +99,53 @@ document.addEventListener('DOMContentLoaded', () => {
         if (initialOpt) initialOpt.classList.add('selected');
     }
 });
+
+// Dynamic mobile keyboard height & viewport tracking
+(function () {
+    function updateKeyboardState() {
+        const input = document.getElementById('chatInput');
+        const isFocused = document.activeElement === input;
+
+        if (window.innerWidth <= 768) {
+            let keyboardHeight = 0;
+            if (window.visualViewport) {
+                const vvHeight = window.visualViewport.height;
+                const winHeight = window.innerHeight;
+                const offsetTop = window.visualViewport.offsetTop || 0;
+                keyboardHeight = Math.max(0, winHeight - vvHeight - offsetTop);
+            }
+
+            document.documentElement.style.setProperty('--keyboard-height', `${keyboardHeight}px`);
+
+            if (keyboardHeight > 50 || isFocused) {
+                document.body.classList.add('keyboard-visible');
+            } else {
+                document.body.classList.remove('keyboard-visible');
+            }
+        } else {
+            document.documentElement.style.setProperty('--keyboard-height', '0px');
+            document.body.classList.remove('keyboard-visible');
+        }
+    }
+
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', updateKeyboardState);
+        window.visualViewport.addEventListener('scroll', updateKeyboardState);
+    }
+    window.addEventListener('resize', updateKeyboardState);
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const input = document.getElementById('chatInput');
+        if (input) {
+            input.addEventListener('focus', () => {
+                document.body.classList.add('input-focused');
+                updateKeyboardState();
+            });
+            input.addEventListener('blur', () => {
+                document.body.classList.remove('input-focused');
+                setTimeout(updateKeyboardState, 100);
+            });
+        }
+        updateKeyboardState();
+    });
+})();

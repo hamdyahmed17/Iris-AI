@@ -2373,8 +2373,8 @@ body.chat-active .footere {
 
     .welcome-section {
         position: absolute !important;
-        top: 45% !important;
-        transform: translateY(-50%) !important;
+        top: 50% !important;
+        transform: translateY(-60%) !important;
         left: 24px !important;
         right: 24px !important;
         width: auto !important;
@@ -2386,6 +2386,13 @@ body.chat-active .footere {
         text-align: left !important;
         pointer-events: none !important;
         z-index: 100 !important;
+        transition: top 0.3s var(--ease-out-quart), transform 0.3s var(--ease-out-quart) !important;
+    }
+
+    body.keyboard-visible .welcome-section,
+    body.input-focused .welcome-section {
+        top: 25% !important;
+        transform: translateY(-50%) !important;
     }
 
     body.chat-active .welcome-section {
@@ -2397,9 +2404,13 @@ body.chat-active .footere {
         font-weight: 700;
         margin: 0 0 6px 0;
         text-align: left;
-        color: var(--text-primary, #ffffff) !important;
-        -webkit-text-fill-color: var(--text-primary, #ffffff) !important;
-        background: none !important;
+        display: inline-block;
+        width: fit-content;
+        background: linear-gradient(to right, var(--text-primary), transparent);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
     }
 
     .sub-text {
@@ -2409,16 +2420,17 @@ body.chat-active .footere {
         display: inline-block;
         width: fit-content;
         margin: 0;
-        background: linear-gradient(to right, var(--text-primary) 30%, rgba(255, 255, 255, 0.35) 100%);
+        background: linear-gradient(to right, var(--text-primary), transparent);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
+        color: transparent;
     }
 
     /* ── Input area: prevent touch drag from scrolling page behind ── */
     .input-area {
         position: fixed;
-        bottom: 0;
+        bottom: var(--keyboard-height, 0px);
         left: 0;
         right: 0;
         z-index: 500;
@@ -2428,6 +2440,7 @@ body.chat-active .footere {
         border: none !important;
         box-shadow: none !important;
         touch-action: none !important;
+        transition: bottom 0.2s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     /* Remove lighting, glows, borders, and shadows around typing bar */
