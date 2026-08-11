@@ -2374,7 +2374,7 @@ body.chat-active .footere {
     .welcome-section {
         position: absolute !important;
         top: 50% !important;
-        transform: translateY(-60%) !important;
+        transform: translateY(-50%) !important;
         left: 24px !important;
         right: 24px !important;
         width: auto !important;
@@ -2387,12 +2387,6 @@ body.chat-active .footere {
         pointer-events: none !important;
         z-index: 100 !important;
         transition: top 0.3s var(--ease-out-quart), transform 0.3s var(--ease-out-quart) !important;
-    }
-
-    body.keyboard-visible .welcome-section,
-    body.input-focused .welcome-section {
-        top: 25% !important;
-        transform: translateY(-50%) !important;
     }
 
     body.chat-active .welcome-section {
@@ -2427,25 +2421,26 @@ body.chat-active .footere {
         color: transparent;
     }
 
-    /* ── Input area: prevent touch drag from scrolling page behind ── */
+    /* ── Input area: make transparent so input-wrapper is the ONLY bar ── */
     .input-area {
         position: fixed;
-        bottom: var(--keyboard-height, 0px);
+        bottom: 0;
         left: 0;
         right: 0;
         z-index: 500;
-        padding: 10px 16px;
-        padding-bottom: max(10px, env(safe-area-inset-bottom));
-        background: var(--bg-color, #0a0a0f) !important;
+        padding: 8px 16px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+        background: transparent !important;
         border: none !important;
         box-shadow: none !important;
-        touch-action: none !important;
-        transition: bottom 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+        pointer-events: none !important;
+        transition: none !important;
     }
 
     /* Remove lighting, glows, borders, and shadows around typing bar */
     .input-wrapper,
     .input-wrapper:focus-within {
+        pointer-events: auto !important;
         background: #1e1f24 !important;
         border: none !important;
         box-shadow: none !important;
