@@ -660,6 +660,14 @@ document.addEventListener("DOMContentLoaded", () => {
         let isThoughtClosed = true;
         let firstThoughtId = "";
 
+        // 1.5 Fix orphaned end tags (model forgot to start with <think> but outputted </think>)
+        const endTagsOnlyRegex = /(<\/think>|<\|thought_end\|>|<\/thought>|<\/z>|\[answer\]|\[\/thinking\]|<\/thinking>|<\/reasoning>)/i;
+        const startTagsOnlyRegex = /(<think>|<\|thought_start\|>|<thought>|<z>|\[thinking\]|<thinking>|<reasoning>)/i;
+        
+        if (endTagsOnlyRegex.test(work) && !startTagsOnlyRegex.test(work)) {
+            work = "<think>\n" + work;
+        }
+
         const startTags = ['<think>', '<|thought_start|>', '<thought>', '<z>', '[thinking]', '<thinking>', '<reasoning>'];
         const endTags = ['</think>', '<|thought_end|>', '</thought>', '</z>', '[answer]', '[/thinking]', '</thinking>', '</reasoning>'];
         
