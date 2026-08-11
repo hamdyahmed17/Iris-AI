@@ -2493,8 +2493,7 @@ body.chat-active .footere {
 
     /* ── Chat messages: clearance for fixed bar ── */
     .chat-messages {
-        padding-bottom: 90px;
-        padding-top: 60px;
+        padding: 60px 12px 90px 12px;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior-y: contain;
     }
@@ -2508,8 +2507,27 @@ body.chat-active .footere {
         max-width: 100%;
     }
 
+    .center-panel {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
     .message {
         max-width: 100%;
+    }
+
+    .ai-message .message-content {
+        padding: 4px 0px;
+    }
+
+    .user-message .message-content {
+        padding: 10px 14px;
+    }
+
+    .thought-wrapper {
+        margin: 12px 0 20px 0;
+        max-width: 100%;
+        border-radius: 10px;
     }
 }
 
