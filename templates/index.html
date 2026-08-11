@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iris AI Dashboard</title>
     <meta name="description" content="Iris AI: Your intelligent fine-tuned assistant, trained on your data.">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=21">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=22">
     <link rel="stylesheet" href="{{ url_for('static', filename='voice_style.css') }}?v=21">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +28,12 @@
             </button>
         </div>
         <div class="top-bar-right">
+            <button class="icon-btn mobile-only-btn" title="New Chat" id="mobileNewChatBtn" aria-label="New chat" onclick="document.getElementById('newChatBtn').click()">
+                <svg class="main-icon pen-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                </svg>
+            </button>
             <button class="icon-btn" title="Incognito Chat" id="tempChatBtn" aria-label="Temporary chat">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
@@ -659,15 +665,13 @@
     <script src="{{ url_for('static', filename='settings.js') }}?v=16"></script>
     <script src="{{ url_for('static', filename='setup.js') }}?v=16"></script>
     <script>
-    /* Sidebar settings button — opens settings panel (reuses existing settingsBtn logic) */
     document.addEventListener('DOMContentLoaded', function() {
+        /* Sidebar settings button — opens settings panel */
         var sidebarSettingsBtn = document.getElementById('sidebarSettingsBtn');
         if (sidebarSettingsBtn) {
             sidebarSettingsBtn.addEventListener('click', function() {
-                /* Trigger the same settings panel as the main settingsBtn */
                 var mainBtn = document.getElementById('settingsBtn');
                 if (mainBtn) mainBtn.click();
-                /* Close sidebar on mobile after opening settings */
                 if (window.innerWidth <= 768) {
                     var toggleBtn = document.getElementById('toggleBtn');
                     var sidebar = document.getElementById('sidebar');
@@ -677,6 +681,28 @@
                 }
             });
         }
+
+        /* Relocate Model Power Profile dropdown to top bar on mobile (Gemini style) */
+        function relocateModelDropdown() {
+            var btn = document.getElementById('customModelDropdownBtn');
+            var topBarLeft = document.querySelector('.top-bar-left');
+            var inputWrapper = document.querySelector('.input-wrapper');
+            var dictationBtn = document.getElementById('dictationBtn');
+            if (!btn || !topBarLeft || !inputWrapper) return;
+
+            if (window.innerWidth <= 768) {
+                if (btn.parentElement !== topBarLeft) {
+                    topBarLeft.appendChild(btn);
+                }
+            } else {
+                if (btn.parentElement !== inputWrapper) {
+                    inputWrapper.insertBefore(btn, dictationBtn || null);
+                }
+            }
+        }
+
+        relocateModelDropdown();
+        window.addEventListener('resize', relocateModelDropdown);
     });
     </script>
 </body>
