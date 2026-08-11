@@ -2386,14 +2386,6 @@ body.chat-active .footere {
         text-align: left !important;
         pointer-events: none !important;
         z-index: 100 !important;
-        transition: top 0.3s var(--ease-out-expo), transform 0.3s var(--ease-out-expo) !important;
-    }
-
-    /* When keyboard is active, move welcome greeting just a little bit above */
-    body.keyboard-open .welcome-section,
-    body:has(#chatInput:focus) .welcome-section {
-        top: 26% !important;
-        transform: translateY(-50%) !important;
     }
 
     body.chat-active .welcome-section {
