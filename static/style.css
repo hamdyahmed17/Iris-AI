@@ -46,6 +46,16 @@
     box-sizing: border-box;
     font-family: 'Outfit', sans-serif;
     -webkit-tap-highlight-color: transparent;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+}
+
+input, textarea, [contenteditable="true"] {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
 }
 
 body {
@@ -2223,6 +2233,7 @@ body.chat-active .footere {
         transition: all 0.15s ease !important;
         outline: none !important;
         -webkit-tap-highlight-color: transparent !important;
+        position: relative !important;
     }
 
     .top-bar-left .custom-model-btn:active,
@@ -2249,10 +2260,10 @@ body.chat-active .footere {
     }
 
     .top-bar-left .custom-model-menu {
-        position: fixed !important;
-        top: 54px !important;
+        position: absolute !important;
+        top: calc(100% + 6px) !important;
         bottom: auto !important;
-        left: 16px !important;
+        left: 0 !important;
         right: auto !important;
         width: 220px !important;
         background: #1e1e24 !important;
