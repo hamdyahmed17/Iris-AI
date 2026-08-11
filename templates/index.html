@@ -3,10 +3,10 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iris AI Dashboard</title>
     <meta name="description" content="Iris AI: Your intelligent fine-tuned assistant, trained on your data.">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=36">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=37">
     <link rel="stylesheet" href="{{ url_for('static', filename='voice_style.css') }}?v=21">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -701,14 +701,39 @@
             }
         }
 
-        /* Keyboard open/close class toggler on mobile */
+        /* Keyboard open/close detector for mobile */
+        function updateKeyboardState() {
+            if (window.innerWidth > 768) {
+                document.body.classList.remove('keyboard-open');
+                return;
+            }
+            if (window.visualViewport) {
+                var diff = window.innerHeight - window.visualViewport.height;
+                if (diff > 150) {
+                    document.body.classList.add('keyboard-open');
+                } else {
+                    document.body.classList.remove('keyboard-open');
+                }
+            }
+        }
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', updateKeyboardState);
+            window.visualViewport.addEventListener('scroll', updateKeyboardState);
+        }
+
         var chatInput = document.getElementById('chatInput');
         if (chatInput) {
             chatInput.addEventListener('focus', function() {
                 if (window.innerWidth <= 768) document.body.classList.add('keyboard-open');
             });
             chatInput.addEventListener('blur', function() {
-                if (window.innerWidth <= 768) document.body.classList.remove('keyboard-open');
+                setTimeout(function() {
+                    updateKeyboardState();
+                    if (!window.visualViewport || (window.innerHeight - window.visualViewport.height <= 150)) {
+                        document.body.classList.remove('keyboard-open');
+                    }
+                }, 150);
             });
         }
 
