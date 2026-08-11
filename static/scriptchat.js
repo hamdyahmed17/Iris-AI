@@ -1247,7 +1247,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const safeFilename = escapeHtml(block.filename);
                 const safeLang = escapeHtml(block.lang);
                 const safeId = escapeHtml(block.fileCardId || '');
-                const isHtml = block.lang && block.lang.toLowerCase() === 'html';
+                const isHtml = block.lang && block.lang.toLowerCase().startsWith('html');
                 html = `
                     <div class="file-card"
                          onclick="window.openCodeViewer(this)"
@@ -1374,7 +1374,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         window.fileCardCache[fcId] = block.content;
                         const safeFilename = escapeHtml(autoFilename);
                         const safeLang = escapeHtml(autoLang);
-                        const isAutoHtml = autoLang && autoLang.toLowerCase() === 'html';
+                        const isAutoHtml = autoLang && autoLang.toLowerCase().startsWith('html');
                         html = `
                             <div class="file-card"
                                  onclick="window.openCodeViewer(this)"
