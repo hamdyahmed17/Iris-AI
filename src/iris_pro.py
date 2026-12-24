@@ -260,8 +260,8 @@ SPECIALIST_SYSTEM_PROMPTS: dict[TaskType, str] = {
 
 class OpenRouterClient:
     def __init__(self) -> None:
-        self.api_key = "sk-1c489e5544334f97-p50fxh-ec2cb811"
-        self.base_url = "http://localhost:20128/v1"
+        self.api_key = os.getenv("IRIS_API_KEY", os.getenv("OPENAI_API_KEY", ""))
+        self.base_url = os.getenv("IRIS_API_BASE_URL", "http://localhost:20128/v1")
         self._client = AsyncOpenAI(
             api_key=self.api_key,
             base_url=self.base_url,
